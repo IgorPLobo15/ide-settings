@@ -20,6 +20,21 @@ cd ~/Herd/ide-settings
 - Sem `--orca`, só liga as skills deste repo.
 - Com `--orca`, também instala a skill `orchestration` do Orca, que ensina os comandos `orca orchestration` ao orquestrador. Precisa do Node.js (`npx`).
 - `--unlink` remove os links criados pelo script.
+- `--patch-orca` só reaplica a correção de segurança nas skills do Orca (veja abaixo).
+
+### Correção de segurança nas skills do Orca
+
+As skills `orchestration` e `orca-cli` do Orca, como vêm do upstream, mandam o agente re-executar comandos **com permissões elevadas (fora do sandbox)** quando algo falha. Por isso o skills.sh marca a `orchestration` como risco alto (Gen) e crítico (Snyk).
+
+Com `--orca`, o script instala a skill e já troca essas instruções por "informe o erro, pare e pergunte ao usuário", em todas as pastas de agentes. Ele edita o arquivo real, então os links simbólicos continuam links.
+
+Depois de `npx skills update` ou de atualizar o Orca, a instrução original volta. Rode de novo:
+
+```bash
+./ade/install.sh --patch-orca
+```
+
+Se aparecer `ATENÇÃO … ainda manda escalar permissões`, o texto do Orca mudou e a correção precisa ser revista à mão. O guia que o binário imprime (`orca skills get …`) não é alterado: mantenha os agentes pedindo aprovação ao usar o Orca.
 
 O script não copia nada: cria um link simbólico de cada skill de `ade/skills/` em cada pasta abaixo. Skill nova = uma pasta nova em `ade/skills/<nome>/SKILL.md` e rodar o script de novo. Para atualizar, edite o `SKILL.md` aqui (ou dê `git pull`) e todos os agentes já enxergam a mudança.
 
