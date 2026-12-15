@@ -12,7 +12,7 @@ Minhas configurações de IDE (editor e terminal) e de ADE (agentes de IA que de
 
 ```bash
 git clone https://github.com/guilherme-fortuna/ide-settings.git ~/Herd/ide-settings
-cd ~/Herd/ide-settings
+cd ide-settings
 ./ade/install.sh --orca   # liga as skills nos agentes e instala a skill do Orca
 ```
 
