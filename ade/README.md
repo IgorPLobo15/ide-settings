@@ -22,6 +22,18 @@ cd ~/Herd/ide-settings
 - `--unlink` remove os links criados pelo script.
 - `--patch-orca` só reaplica a correção de segurança nas skills do Orca (veja abaixo).
 
+### Windows
+
+No PowerShell, na pasta do repositório:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\ade\install.ps1 -Orca
+```
+
+- As opções são as mesmas: `-Orca`, `-Unlink` e `-PatchOrca`.
+- No lugar de links simbólicos, o script cria *junctions* (links de pasta), que não pedem administrador nem Modo de Desenvolvedor.
+- As pastas são as mesmas, dentro de `%USERPROFILE%` (`.agents\skills`, `.claude\skills`, `.codex\skills`, `.gemini\skills`).
+
 ### Correção de segurança nas skills do Orca
 
 As skills `orchestration` e `orca-cli` do Orca, como vêm do upstream, mandam o agente re-executar comandos **com permissões elevadas (fora do sandbox)** quando algo falha. Por isso o skills.sh marca a `orchestration` como risco alto (Gen) e crítico (Snyk).
@@ -31,7 +43,8 @@ Com `--orca`, o script instala a skill e já troca essas instruções por "infor
 Depois de `npx skills update` ou de atualizar o Orca, a instrução original volta. Rode de novo:
 
 ```bash
-./ade/install.sh --patch-orca
+./ade/install.sh --patch-orca                                    # macOS/Linux
+powershell -ExecutionPolicy Bypass -File .\ade\install.ps1 -PatchOrca  # Windows
 ```
 
 Se aparecer `ATENÇÃO … ainda manda escalar permissões`, o texto do Orca mudou e a correção precisa ser revista à mão. O guia que o binário imprime (`orca skills get …`) não é alterado: mantenha os agentes pedindo aprovação ao usar o Orca.
