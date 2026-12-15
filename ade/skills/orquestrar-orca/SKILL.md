@@ -34,31 +34,34 @@ Escolha pela **categoria + dificuldade**. As 10 categorias: `complex_impl` (impl
 
 | Categoria | 1ª escolha | 2ª escolha | 3ª escolha | Evitar |
 |---|---|---|---|---|
-| `complex_impl` | Claude Sonnet 5.5 | Gemini 4 Hydrogen | GPT-6.2 Sol | Claude Haiku |
-| `small_change` | Claude Haiku 5.5 | Gemini 4 Hydrogen | Claude Sonnet 5.5 | GPT-6.2 Astra |
+| `complex_impl` | Claude Sonnet 5.5 | Gemini 4 Hydrogen | GPT-6.2 Sol | Claude Haiku, GPT-6 Luna |
+| `small_change` | Claude Haiku 5.5 | GPT-6 Luna | Gemini 4 Hydrogen | GPT-6.3 Astra |
 | `frontend` | Gemini 4 Hydrogen | Claude Sonnet 5.5 | GPT-6.1 Terra | — |
-| `tests` | Gemini 4 Hydrogen | Claude Sonnet 5.5 | GPT-6.1 Terra | — |
+| `tests` | Gemini 4 Hydrogen | Claude Sonnet 5.5 | GPT-6 Luna | — |
 | `debugging` | Claude Sonnet 5.5 | GPT-6.2 Sol | Gemini 4 Hydrogen | — |
-| `refactor` | GPT-6.2 Sol | GPT-6.2 Astra (só crítica ou difícil) | Gemini 4 Hydrogen | Claude Haiku |
-| `review` | Claude Sonnet 5.5 | GPT-6.2 Sol | GPT-6.2 Astra | — |
-| `research` | Gemini 4 Hydrogen | Claude Sonnet 5.5 | GPT-6.2 Astra | — |
-| `docs` | Claude Sonnet 5.5 | GPT-6.1 Terra | Gemini 3.8 Flash | — |
-| `large_codebase` | Gemini 4 Hydrogen | Gemini 3.8 Flash | GPT-6.2 Sol | Claude Haiku |
+| `refactor` | GPT-6.2 Sol | GPT-6.1 Terra | Gemini 4 Hydrogen | Claude Haiku, GPT-6 Luna |
+| `review` | Claude Sonnet 5.5 | GPT-6.2 Sol | Claude Haiku 5.5 | — |
+| `research` | Gemini 4 Hydrogen | Claude Sonnet 5.5 | Claude Haiku 5.5 | — |
+| `docs` | Claude Sonnet 5.5 | GPT-6 Luna | GPT-6.1 Terra | — |
+| `large_codebase` | Gemini 4 Hydrogen | Gemini 3.8 Flash | GPT-6.2 Sol | Claude Haiku, GPT-6 Luna |
+
+O GPT-6.3 Astra fica no fim de toda lista: uso pontual (regra 7).
 
 | Modelo | Capacidade | Forte em (`*` = estimado) | Flags do Orca |
 |---|---|---|---|
-| GPT-6.2 Astra · high | 4,8 | `complex_impl`, `frontend`, `research`, `refactor`, `debugging*`, `review*`, `large_codebase*` | `--agent codex --model gpt-6.2-astra --effort high` |
+| GPT-6.3 Astra · high | 4,8* | `complex_impl`, `frontend`, `research`, `refactor`, `debugging*`, `review*`, `large_codebase*` | `--agent codex --model gpt-6.3-astra --effort high` |
 | GPT-6.2 Sol · medium | 4,3 | `complex_impl`, `debugging`, `refactor*`, `tests*`, `review*`, `large_codebase*` | `--agent codex --model gpt-6.2-sol --effort medium` |
 | Claude Sonnet 5.5 · medium | 4,1 | `complex_impl`, `small_change`, `docs`, `frontend`, `tests*`, `debugging*`, `review*`, `research*` | `--agent claude --model sonnet --effort medium` |
 | Gemini 4 Hydrogen · medium | 3,55 | `complex_impl`, `small_change`, `tests`, `frontend`, `debugging*`, `docs*`, `research*`, `large_codebase*` | `--agent antigravity --model gemini-4-hydrogen-medium` |
 | GPT-6.1 Terra · medium | 3,5 | `frontend`, `small_change`, `docs`, `tests*`, `research*`, `complex_impl*` | `--agent codex --model gpt-6.1-terra --effort medium` |
 | Gemini 3.8 Flash · medium | 3,2 | `complex_impl`, `small_change*`, `large_codebase*`, `research*`, `docs*` | `--agent antigravity --model gemini-3.8-flash-medium` |
 | Claude Haiku 5.5 · xhigh | 2,6 | `small_change`, `docs*`, `research*` | `--agent claude --model claude-haiku-5-5 --effort xhigh` |
+| GPT-6 Luna · medium | 2,4 | `small_change`, `docs`, `research*`, `tests*` | `--agent codex --model gpt-6-luna --effort medium` |
 
 Regras:
 - Dificuldade baixa ou média → a 1ª da categoria.
-- Dificuldade alta ou tarefa crítica → o de maior capacidade entre os fortes na categoria.
-- O GPT-6.2 Astra (custo 5) nunca abre a lista: só entra em dificuldade alta ou tarefa crítica, depois de conferir a cota do Codex.
+- Dificuldade alta ou tarefa crítica → o de maior capacidade entre os fortes na categoria, exceto o GPT-6.3 Astra.
+- GPT-6.3 Astra (custo 5): uso pontual, só a pedido do usuário ou depois que os fortes da categoria falharam numa tarefa crítica ou alta. Confira a cota.
 - Empate → o mais barato e, depois, o mais rápido.
 - Revisão de código, revisão de segurança e depuração de causa desconhecida: no mínimo **média**.
 
