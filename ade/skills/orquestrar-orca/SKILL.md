@@ -1,6 +1,6 @@
 ---
 name: orquestrar-orca
-description: "Orquestração no Orca: use quando o usuário pedir para você orquestrar ou coordenar uma demanda com workers (orca orchestration worker-start). Calcula a complexidade de cada tarefa e escolhe o agente mais barato que dá conta."
+description: "Orquestração no Orca: use quando o usuário pedir para você orquestrar ou coordenar uma demanda com workers (orca orchestration worker-start). Calcula a complexidade de cada tarefa e escolhe o agente pela categoria da tarefa, pela dificuldade e pelo custo."
 ---
 
 # Orquestrar no Orca
@@ -30,23 +30,48 @@ Some os pontos de cada critério:
 
 ## 3. Escolha o agente
 
-| Dificuldade | Agente | Flags do Orca |
-|---|---|---|
-| Baixa | Gemini 3.8 Flash (low) | `--agent antigravity --model gemini-3.8-flash-low` |
-| Média | Gemini 3.8 Flash (medium) | `--agent antigravity --model gemini-3.8-flash-medium` |
-| Alta | Claude Sonnet | `--agent claude --model sonnet --effort high` |
+Escolha pela **categoria + dificuldade**. As 10 categorias: `complex_impl` (implementação complexa), `small_change` (mudança pequena), `frontend` (tela), `tests` (testes), `debugging` (depuração), `refactor` (refatoração ampla), `review` (revisão), `research` (pesquisa), `docs` (documentação) e `large_codebase` (base grande).
 
-Exceções por categoria (prevalecem sobre a tabela):
-- Revisão de código, revisão de segurança e depuração de causa desconhecida: no mínimo **Média**.
+| Categoria | 1ª escolha | 2ª escolha | 3ª escolha | Evitar |
+|---|---|---|---|---|
+| `complex_impl` | Claude Sonnet 5.5 | Gemini 4 Hydrogen | GPT-6.2 Sol | Claude Haiku |
+| `small_change` | Claude Haiku 5.5 | Gemini 4 Hydrogen | Claude Sonnet 5.5 | GPT-6.2 Astra |
+| `frontend` | Gemini 4 Hydrogen | Claude Sonnet 5.5 | GPT-6.1 Terra | — |
+| `tests` | Gemini 4 Hydrogen | Claude Sonnet 5.5 | GPT-6.1 Terra | — |
+| `debugging` | Claude Sonnet 5.5 | GPT-6.2 Sol | Gemini 4 Hydrogen | — |
+| `refactor` | GPT-6.2 Sol | GPT-6.2 Astra (só crítica ou difícil) | Gemini 4 Hydrogen | Claude Haiku |
+| `review` | Claude Sonnet 5.5 | GPT-6.2 Sol | GPT-6.2 Astra | — |
+| `research` | Gemini 4 Hydrogen | Claude Sonnet 5.5 | GPT-6.2 Astra | — |
+| `docs` | Claude Sonnet 5.5 | GPT-6.1 Terra | Gemini 3.8 Flash | — |
+| `large_codebase` | Gemini 4 Hydrogen | Gemini 3.8 Flash | GPT-6.2 Sol | Claude Haiku |
+
+| Modelo | Capacidade | Forte em (`*` = estimado) | Flags do Orca |
+|---|---|---|---|
+| GPT-6.2 Astra · high | 4,8 | `complex_impl`, `frontend`, `research`, `refactor`, `debugging*`, `review*`, `large_codebase*` | `--agent codex --model gpt-6.2-astra --effort high` |
+| GPT-6.2 Sol · medium | 4,3 | `complex_impl`, `debugging`, `refactor*`, `tests*`, `review*`, `large_codebase*` | `--agent codex --model gpt-6.2-sol --effort medium` |
+| Claude Sonnet 5.5 · medium | 4,1 | `complex_impl`, `small_change`, `docs`, `frontend`, `tests*`, `debugging*`, `review*`, `research*` | `--agent claude --model sonnet --effort medium` |
+| Gemini 4 Hydrogen · medium | 3,55 | `complex_impl`, `small_change`, `tests`, `frontend`, `debugging*`, `docs*`, `research*`, `large_codebase*` | `--agent antigravity --model gemini-4-hydrogen-medium` |
+| GPT-6.1 Terra · medium | 3,5 | `frontend`, `small_change`, `docs`, `tests*`, `research*`, `complex_impl*` | `--agent codex --model gpt-6.1-terra --effort medium` |
+| Gemini 3.8 Flash · medium | 3,2 | `complex_impl`, `small_change*`, `large_codebase*`, `research*`, `docs*` | `--agent antigravity --model gemini-3.8-flash-medium` |
+| Claude Haiku 5.5 · xhigh | 2,6 | `small_change`, `docs*`, `research*` | `--agent claude --model claude-haiku-5-5 --effort xhigh` |
+
+Regras:
+- Dificuldade baixa ou média → a 1ª da categoria.
+- Dificuldade alta ou tarefa crítica → o de maior capacidade entre os fortes na categoria.
+- O GPT-6.2 Astra (custo 5) nunca abre a lista: só entra em dificuldade alta ou tarefa crítica, depois de conferir a cota do Codex.
+- Empate → o mais barato e, depois, o mais rápido.
+- Revisão de código, revisão de segurança e depuração de causa desconhecida: no mínimo **média**.
+
+Cálculo completo e ordem inteira de cada categoria: `ade/modelos-por-tarefa.md` no repositório ide-settings.
 
 ## 4. Escalada
 
-Worker falhou ou entregou errado: refaça uma faixa acima (Baixa → Média → Alta) com `--retry-of`, nunca no mesmo agente sem motivo novo. Não use o seu próprio modelo como worker, a não ser que a opção da faixa Alta já tenha falhado.
+Worker falhou ou entregou errado: refaça com o próximo da lista da categoria, ou com o de maior capacidade se a falha foi por dificuldade, sempre com `--retry-of` e nunca no mesmo agente sem motivo novo. Não use o seu próprio modelo como worker, a não ser que as opções da categoria já tenham falhado.
 
 ## 5. Spec do worker
 
 Curta e autocontida: objetivo · arquivos/símbolos · o que **não** mexer · critério de aceite (testes novos + existentes) · resposta final em 4 tópicos: Alterado / Decisões / Verificações / Pendências.
 
-Ao despachar, escreva uma linha por tarefa: `tarefa → pontos → faixa → agente`.
+Ao despachar, escreva uma linha por tarefa: `tarefa → categoria → pontos → faixa → agente`.
 
 Revisão: leia o resumo e `git diff --stat`; abra o diff completo só nos arquivos de risco.

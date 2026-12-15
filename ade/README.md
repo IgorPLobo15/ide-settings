@@ -4,7 +4,11 @@ Skills no formato `SKILL.md` (padrão aberto de Agent Skills), compartilhadas en
 
 | Skill | Para quê |
 |---|---|
-| [`orquestrar-orca`](skills/orquestrar-orca/SKILL.md) | Orquestrar uma demanda no Orca: calcula a complexidade de cada tarefa e escolhe o agente mais barato que dá conta |
+| [`orquestrar-orca`](skills/orquestrar-orca/SKILL.md) | Orquestrar uma demanda no Orca: calcula a complexidade de cada tarefa e escolhe o agente pela categoria da tarefa, pela dificuldade e pelo custo |
+
+| Documento | Para quê |
+|---|---|
+| [`modelos-por-tarefa.md`](modelos-por-tarefa.md) | Quais modelos usar em cada tipo de tarefa e o cálculo |
 
 ## Instalar
 
@@ -41,7 +45,7 @@ Chamar pelo nome garante que a skill seja carregada. Escrever "você vai orquest
 O orquestrador precisa das duas skills:
 
 - `orchestration` (do Orca): **como** despachar (comandos, tarefas, mensagens).
-- `orquestrar-orca` (daqui): **para quem** despachar (complexidade e escolha do agente).
+- `orquestrar-orca` (daqui): **para quem** despachar (categoria, complexidade e escolha do agente).
 
 Prefira Claude ou Codex como orquestrador. O Gemini 3.8 Flash funciona melhor como worker.
 
@@ -51,4 +55,4 @@ Prefira Claude ou Codex como orquestrador. O Gemini 3.8 Flash funciona melhor co
 
 ## Ajustar a escolha de agentes
 
-A tabela da seção 3 do `SKILL.md` define qual agente atende cada dificuldade. Ao trocar de modelo, edite só essa tabela, conferindo os IDs com `orca agent installed`.
+A seção 3 do `SKILL.md` e o [`modelos-por-tarefa.md`](modelos-por-tarefa.md) definem qual agente atende cada categoria e dificuldade. Eles são editados juntos: ao trocar de modelo, atualize os dois, conferindo os IDs com `orca agent installed`.
