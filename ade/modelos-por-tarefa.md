@@ -2,7 +2,7 @@
 
 ## 1. Para que serve
 
-Este documento registra os benchmarks, custos e escolhas do setup anterior. A [skill `orquestrar-orca`](skills/orquestrar-orca/SKILL.md) define o setup atual com Gemini via Antigravity, Cursor e Codex.
+Este documento registra os benchmarks, custos e escolhas do setup anterior. Para despachos atuais com Cursor e Codex, siga a [skill `orquestrar-orca`](skills/orquestrar-orca/SKILL.md).
 
 - **De onde vêm os dados:** export do Geppetto de 23/11/2026 (skill `geppetto-agentes`), com o histórico de 365 tarefas reais. O catálogo de preços e benchmarks está congelado nessa data. Você não precisa ter essa skill: os dados estão aqui.
 - **Ajustes à mão:** os agentes do Codex (GPT) entraram depois, sem histórico. Em 15/12/2026 foram atualizados os modelos e o contexto do Codex, os custos e a ordem das categorias. Os preços de tabela foram conferidos nessa data.
