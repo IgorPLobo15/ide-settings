@@ -75,7 +75,7 @@ O orquestrador precisa das duas skills:
 - `orchestration` (do Orca): **como** despachar (comandos, tarefas, mensagens).
 - `orquestrar-orca` (daqui): **para quem** despachar (categoria, complexidade e escolha do agente).
 
-Abra o Codex como orquestrador. Os workers deste setup são Cursor e Codex. A skill prioriza Composer 2.5 na variante padrão do Cursor e usa o Codex conforme a categoria e a dificuldade.
+Abra o Codex como orquestrador. Os workers deste setup são Cursor e Codex. A skill escolhe o modelo por categoria e dificuldade. Quando a escolha for Gemini 4 Neon, ele roda pelo Cursor.
 
 ## Não faça
 

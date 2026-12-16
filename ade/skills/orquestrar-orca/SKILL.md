@@ -42,32 +42,38 @@ Some os pontos de cada critério:
 
 Escolha pela **categoria + dificuldade**. As 10 categorias: `complex_impl` (implementação complexa), `small_change` (mudança pequena), `frontend` (tela), `tests` (testes), `debugging` (depuração), `refactor` (refatoração ampla), `review` (revisão), `research` (pesquisa), `docs` (documentação) e `large_codebase` (base grande).
 
-| Categoria | 1ª escolha | 2ª escolha |
-|---|---|---|
-| `complex_impl` | Cursor · Composer 2.5 | Codex · GPT-6.2 Sol |
-| `small_change` | Cursor · Composer 2.5 | Codex · GPT-6 Luna |
-| `frontend` | Cursor · Composer 2.5 | Codex · GPT-6.1 Terra |
-| `tests` | Cursor · Composer 2.5 | Codex · GPT-6 Luna |
-| `debugging` | Cursor · Composer 2.5 | Codex · GPT-6.2 Sol |
-| `refactor` | Cursor · Composer 2.5 | Codex · GPT-6.2 Sol |
-| `review` | Cursor · Composer 2.5 | Codex · GPT-6.2 Sol |
-| `research` | Cursor · Composer 2.5 | Codex · GPT-6.1 Terra |
-| `docs` | Cursor · Composer 2.5 | Codex · GPT-6 Luna |
-| `large_codebase` | Cursor · Composer 2.5 | Codex · GPT-6.2 Sol |
+| Categoria | 1ª escolha | 2ª escolha | 3ª escolha |
+|---|---|---|---|
+| `complex_impl` | Codex · GPT-6.2 Sol | Cursor · Gemini 4 Neon Medium | Cursor · Composer 2.5 |
+| `small_change` | Cursor · Composer 2.5 | Codex · GPT-6 Luna | Codex · GPT-6.1 Terra |
+| `frontend` | Cursor · Gemini 4 Neon Medium | Cursor · Composer 2.5 | Codex · GPT-6.1 Terra |
+| `tests` | Cursor · Composer 2.5 | Codex · GPT-6 Luna | Cursor · Gemini 4 Neon Medium |
+| `debugging` | Cursor · Gemini 4 Neon Medium | Cursor · Claude Opus 5.5 High | Codex · GPT-6.2 Sol |
+| `refactor` | Cursor · Gemini 4 Neon Medium | Cursor · Claude Opus 5.5 High | Codex · GPT-6.2 Sol |
+| `review` | Cursor · Claude Opus 5.5 Medium | Cursor · Gemini 4 Neon Medium | Codex · GPT-6.2 Sol |
+| `research` | Cursor · Gemini 4 Neon Medium | Codex · GPT-6.1 Terra | Cursor · Composer 2.5 |
+| `docs` | Cursor · Composer 2.5 | Codex · GPT-6 Luna | Codex · GPT-6.1 Terra |
+| `large_codebase` | Cursor · Gemini 4 Neon Medium | Codex · GPT-6.2 Sol | Cursor · Claude Opus 5.5 High |
 
 | Modelo | Flags para `worker-start`, após confirmar no catálogo do host |
 |---|---|
 | GPT-6.2 Sol | `--agent codex --model gpt-6.2-sol --effort medium` |
 | GPT-6.1 Terra | `--agent codex --model gpt-6.1-terra --effort medium` |
 | GPT-6 Luna | `--agent codex --model gpt-6-luna --effort medium` |
+| GPT-6.3 Astra | `--agent codex --model gpt-6.3-astra --effort high` |
 | Composer 2.5 | `--agent cursor --model <ID da variante padrão sem Fast no catálogo do Cursor>` |
+| Gemini 4 Neon Medium | `--agent cursor --model <ID de Neon Medium no catálogo do Cursor>` |
+| Claude Opus 5.5 Medium / High | `--agent cursor --model <ID de Opus Medium ou High no catálogo do Cursor>` |
 
-Confirme o modelo no host do worker com `cursor-agent models`, `codex debug models` ou o seletor do Orca. Se o Composer padrão estiver indisponível ou sem cota, passe à escolha do Codex. Se nenhuma escolha estiver disponível, informe o bloqueio. Use um modelo fora da tabela somente por pedido explícito, dentro de Cursor ou Codex.
+Confirme o modelo e o esforço no host do worker com `cursor-agent models`, `codex debug models` ou o seletor do Orca. Use o ID da variante quando o catálogo a expuser separadamente. Quando o catálogo expuser um ID base e esforço separado, confirme a combinação antes de passar `--effort`. Se um modelo estiver indisponível ou sem cota, tente a próxima opção. Se o Cursor estiver indisponível, avance para a primeira opção do Codex. Se nenhuma escolha estiver disponível, informe o bloqueio.
 
-- Comece com o Composer padrão nos casos da tabela. Confira a cota antes de despachar no Codex.
-- Reserve Sol para trabalho complexo ou crítico, ou para quando Luna ou Terra já falharam por capacidade. Comece em `medium` e suba para `high` só se a dificuldade justificar o custo. Em contexto extenso, confirme que o modelo comporta os arquivos que a tarefa exige.
+- Dificuldade baixa ou média → siga a ordem da categoria com os esforços da tabela.
+- Dificuldade alta ou tarefa crítica → mantenha a ordem e considere Neon High, Opus High ou Sol High quando o ganho justificar o custo e a variante estiver disponível. Para tarefas cuja opção do Codex é Luna ou Terra, considere Sol se a complexidade exigir. Em contexto extenso, confirme que o modelo comporta os arquivos que a tarefa exige.
+- Reserve Astra para pedido explícito ou tarefa alta/crítica em que as opções adequadas já falharam. Confira a cota antes de despachar no Codex.
 - Se a etapa pedir uma revisão independente, escolha um agente diferente do que implementou.
 - Revisão de código, revisão de segurança e depuração de causa desconhecida: no mínimo **média**.
+
+O CursorBench 4.1 marcou 57,7% para Neon Medium, 50,0% para Opus Medium e 50,5% para Sol Medium. São resultados agregados. [CursorBench 4.1](https://cursor.com/cursorbench)
 
 ## 4. Escalada
 
