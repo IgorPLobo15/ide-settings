@@ -84,29 +84,3 @@ Abra o Codex como orquestrador. Os workers deste setup são Gemini via Antigravi
 ## Ajustar a escolha de agentes
 
 A seção 3 do [`SKILL.md`](skills/orquestrar-orca/SKILL.md) define a ordem de despacho por categoria e dificuldade. Confira os IDs disponíveis no ambiente com `orca agent installed --json`.
-
-## Recriar os projetos da CGE no Orca para Windows
-
-1. Instale e abra o Orca. Clone os repositórios com sua conta de trabalho na estrutura abaixo. Use `-Projetos` se o diretório pai for diferente de `Documentos\Projetos`.
-
-   | Projeto | Clones relativos ao diretório de projetos | Base habitual |
-   |---|---|---|
-   | IRIS | `IRIS\iris-api` e `IRIS\web` | `origin/homolog` |
-   | SISPAC | `SISPAC\api` e `SISPAC\web` | `origin/homolog` |
-   | PCM | `pcm` | `origin/desenv` |
-
-2. Na raiz deste repositório, instale a skill e registre os projetos.
-
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\ade\install.ps1
-   powershell -ExecutionPolicy Bypass -File .\ade\configurar-orca.ps1
-   ```
-
-   O segundo script pode ser repetido. Ele cadastra os clones e as pastas de projeto, configura a base padrão dos clones e busca a referência remota necessária se ela estiver ausente. Se o Orca estiver em outro local, passe `-OrcaCli` com o caminho da CLI.
-
-3. No Orca, abra **Configurações do projeto → Repositórios e pastas** de IRIS e SISPAC. Em **Adicionar → Adicionar repositório ou pasta do disco**, selecione os dois clones da tabela, um de cada vez. Se o cartão do clone já estiver presente, pule a inclusão. Em cada membro, deixe `origin` como remoto e preencha `homolog` em **Branch base**. Esses vínculos e bases de membro são configurados na interface. Para o PCM, o cadastro feito pelo script já é suficiente.
-4. Em **Orquestração** no Orca, confirme que a skill oficial está atualizada. Abra o Codex na raiz de um novo workspace e use `$orquestrar-orca` seguido da demanda. Em **Novo espaço de trabalho → Repositórios**, use a base habitual ou selecione `main` nos membros afetados por uma hotfix. Após o primeiro merge da hotfix, mantenha a branch até concluir a integração em `homolog`.
-
-Configure a autenticação Git e o ambiente de desenvolvimento em cada PC. Para back e front, teste primeiro os comandos de cada clone, a URL local da API e as portas no workspace. Automatize os comandos verificados com um hook local ou `orca.yaml` no repositório de trabalho. Mantenha os valores de `.env` e as credenciais no ambiente local.
-
-Confira a versão da linguagem na branch do workspace antes de instalar dependências. A API do IRIS e o PCM podem exigir versões de PHP diferentes. A API do SISPAC declara a versão no próprio `composer.json`. Para o front do IRIS, use a versão de Node indicada em `.nvmrc` e ajuste o endereço local de execução e o proxy para a API do workspace. Para o front do SISPAC, confira o script `start` do `package.json` ao preparar o ambiente Windows.
