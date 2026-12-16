@@ -9,6 +9,29 @@ Você é o **orquestrador**: divide a demanda, despacha workers com `orca orches
 
 Tudo o que você precisa para escolher agentes está aqui. **Não leia** a documentação inteira do projeto: para planejar, abra só os arquivos que a demanda toca.
 
+## Antes de despachar
+
+Carregue a skill oficial `orchestration` e leia `orca skills get orchestration --full`
+antes de criar Runs, tarefas ou workers. Use a CLI do Orca da sessão.
+
+Confira `orca agent installed --json` no ambiente da tarefa e confira os IDs de modelo
+com `orca agent models --agent <id> --json`.
+
+Para os modelos Claude, prefira o Claude Code quando o Orca listar o agente
+`claude`. Se o Claude Code estiver indisponível, tente o mesmo modelo e esforço
+pelo Cursor, desde que estejam disponíveis no catálogo da conta:
+
+- Sonnet 5.5: `--agent cursor --model claude-sonnet-5-5 --effort medium`
+- Haiku 5.5: `--agent cursor --model claude-haiku-5-5 --effort xhigh`
+- Opus 5.5: `--agent cursor --model claude-opus-5-5 --effort xhigh`
+
+Nesse caso, o uso segue o plano e a cota do Cursor. Se uma opção continuar
+indisponível após essa checagem, siga para a próxima da matriz. Se nenhuma opção
+estiver disponível, informe isso antes de despachar.
+
+O documento de apoio do ADE fica em `../../modelos-por-tarefa.md`, relativo à pasta
+desta skill.
+
 ## 1. Divida
 
 Tarefas coesas: código e testes da mesma mudança no mesmo worker. Paralelize só frentes independentes; se puderem tocar os mesmos arquivos, use `--worktree new-child` e valide a integração no fim.
@@ -52,7 +75,7 @@ O GPT-6.3 Astra fica no fim de toda lista: uso pontual (regra 7).
 | GPT-6.3 Astra · high | 4,8* | `complex_impl`, `frontend`, `research`, `refactor`, `debugging*`, `review*`, `large_codebase*` | `--agent codex --model gpt-6.3-astra --effort high` |
 | GPT-6.2 Sol · medium | 4,3 | `complex_impl`, `debugging`, `refactor*`, `tests*`, `review*`, `large_codebase*` | `--agent codex --model gpt-6.2-sol --effort medium` |
 | Claude Sonnet 5.5 · medium | 4,1 | `complex_impl`, `small_change`, `docs`, `frontend`, `tests*`, `debugging*`, `review*`, `research*` | `--agent claude --model sonnet --effort medium` |
-| Gemini 4 Hydrogen · medium | 3,55 | `complex_impl`, `small_change`, `tests`, `frontend`, `debugging*`, `docs*`, `research*`, `large_codebase*` | `--agent antigravity --model gemini-4-hydrogen-medium` |
+| Gemini 4 Hydrogen · medium | 3,55 | `complex_impl`, `small_change`, `tests`, `frontend`, `debugging*`, `docs*`, `research*`, `large_codebase*` | `--agent antigravity --model gemini-4-hydrogen --effort medium` |
 | GPT-6.1 Terra · medium | 3,5 | `frontend`, `small_change`, `docs`, `tests*`, `research*`, `complex_impl*` | `--agent codex --model gpt-6.1-terra --effort medium` |
 | Gemini 3.8 Flash · medium | 3,2 | `complex_impl`, `small_change*`, `large_codebase*`, `research*`, `docs*` | `--agent antigravity --model gemini-3.8-flash-medium` |
 | Claude Haiku 5.5 · xhigh | 2,6 | `small_change`, `docs*`, `research*` | `--agent claude --model claude-haiku-5-5 --effort xhigh` |

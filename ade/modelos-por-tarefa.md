@@ -18,7 +18,7 @@ O Claude Opus 5.5 é o orquestrador (coordena os workers). Os outros são worker
 | Claude Opus 5.5 · xhigh (orquestrador) | `--agent claude --model opus --effort xhigh` | 4,6 | 75 | 4 | moderate | 1000K | 4 / 20 | 7,20 | 12,00 | — |
 | GPT-6.2 Sol · medium | `--agent codex --model gpt-6.2-sol --effort medium` | 4,3 | 72 | 3 | moderate | 500K | 2 / 10 | 3,60 | 6,00 | >272K: 4/15 · 6,20 · 10,50 |
 | Claude Sonnet 5.5 · medium | `--agent claude --model sonnet --effort medium` | 4,1 | 73 | 3 | fast | 1000K | 2 / 10 | 3,60 | 6,00 | — |
-| Gemini 4 Hydrogen · medium | `--agent antigravity --model gemini-4-hydrogen-medium` | 3,55 | 65 | 3 | fastest | 1049K | 1,50 / 7,50 | 2,70 | 4,50 | — |
+| Gemini 4 Hydrogen · medium | `--agent antigravity --model gemini-4-hydrogen --effort medium` | 3,55 | 65 | 3 | fastest | 1049K | 1,50 / 7,50 | 2,70 | 4,50 | — |
 | GPT-6.1 Terra · medium | `--agent codex --model gpt-6.1-terra --effort medium` | 3,5 | 65 | 2 | fast | 500K | 1 / 5 | 1,80 | 3,00 | — |
 | Gemini 3.8 Flash · medium | `--agent antigravity --model gemini-3.8-flash-medium` | 3,2 | 58 | 3 | fast | 1049K | 1,50 / 7,50 (0,75 / 3,75 até 31/12/2026) | 2,70 | 4,50 | — |
 | Claude Haiku 5.5 · xhigh | `--agent claude --model claude-haiku-5-5 --effort xhigh` | 2,6 | 56 | 1 | fastest | 1000K | 0,10 / 0,50 | 0,18 | 0,30 | >100K: 0,50/2,50 · 0,90 · 1,50 |
@@ -120,6 +120,17 @@ A base é a força na categoria, ajustada pelo histórico. No empate, vence o ma
 3. O Gemini 3.8 Flash é forte, tem custo 3 como o Sonnet e preço combinado menor (2,70 contra 3,60), mas tem 6 tarefas com só 67% sem retrabalho. Isso é menos de 70%, com 5 tarefas ou mais: ele **cai** para o fim da lista.
 4. O Gemini 4 Hydrogen tem só 4 tarefas, com 50% sem retrabalho. Com menos de 5 tarefas o histórico **não pesa**: ele não cai por isso.
 
+Para os modelos Claude, prefira o Claude Code quando o Orca listar o agente
+`claude`. Se o Claude Code estiver indisponível, tente o mesmo modelo e esforço
+pelo Cursor, desde que estejam disponíveis no catálogo da conta:
+
+- Sonnet 5.5: `--agent cursor --model claude-sonnet-5-5 --effort medium`
+- Haiku 5.5: `--agent cursor --model claude-haiku-5-5 --effort xhigh`
+- Opus 5.5: `--agent cursor --model claude-opus-5-5 --effort xhigh`
+
+Nesse caso, o uso segue o plano e a cota do Cursor. Se o Cursor também estiver
+indisponível para o modelo escolhido, siga para a próxima opção da matriz.
+
 ## 4. Quem usar em cada categoria
 
 ### Resumo
@@ -146,7 +157,7 @@ Ordem para dificuldade normal: força na categoria, ajustada pelo histórico; no
 #### `complex_impl`: implementação complexa
 
 1. **Claude Sonnet 5.5 · medium** (forte · 58 tarefas, 91% sem retrabalho, 7% com ajuste): `--agent claude --model sonnet --effort medium`
-2. **Gemini 4 Hydrogen · medium** (forte · 4 tarefas, 50% sem retrabalho, 25% com ajuste · amostra pequena, não pesa): `--agent antigravity --model gemini-4-hydrogen-medium`
+2. **Gemini 4 Hydrogen · medium** (forte · 4 tarefas, 50% sem retrabalho, 25% com ajuste · amostra pequena, não pesa): `--agent antigravity --model gemini-4-hydrogen --effort medium`
 3. **GPT-6.2 Sol · medium** (forte · sem histórico): `--agent codex --model gpt-6.2-sol --effort medium`
 4. **GPT-6.1 Terra · medium** (forte (estimado) · sem histórico): `--agent codex --model gpt-6.1-terra --effort medium`
 5. **Gemini 3.8 Flash · medium** (forte · 6 tarefas, 67% sem retrabalho): `--agent antigravity --model gemini-3.8-flash-medium`
@@ -157,7 +168,7 @@ Ordem para dificuldade normal: força na categoria, ajustada pelo histórico; no
 
 1. **Claude Haiku 5.5 · xhigh** (forte · 18 tarefas, 100% sem retrabalho): `--agent claude --model claude-haiku-5-5 --effort xhigh`
 2. **GPT-6 Luna · medium** (forte · sem histórico): `--agent codex --model gpt-6-luna --effort medium`
-3. **Gemini 4 Hydrogen · medium** (forte · 7 tarefas, 100% sem retrabalho): `--agent antigravity --model gemini-4-hydrogen-medium`
+3. **Gemini 4 Hydrogen · medium** (forte · 7 tarefas, 100% sem retrabalho): `--agent antigravity --model gemini-4-hydrogen --effort medium`
 4. **Claude Sonnet 5.5 · medium** (forte · 38 tarefas, 100% sem retrabalho): `--agent claude --model sonnet --effort medium`
 5. **GPT-6.1 Terra · medium** (forte · sem histórico): `--agent codex --model gpt-6.1-terra --effort medium`
 6. **Gemini 3.8 Flash · medium** (forte (estimado) · 11 tarefas, 100% sem retrabalho, 18% com ajuste): `--agent antigravity --model gemini-3.8-flash-medium`
@@ -166,7 +177,7 @@ Ordem para dificuldade normal: força na categoria, ajustada pelo histórico; no
 
 #### `frontend`: frontend/UI
 
-1. **Gemini 4 Hydrogen · medium** (forte · 42 tarefas, 95% sem retrabalho, 5% com ajuste): `--agent antigravity --model gemini-4-hydrogen-medium`
+1. **Gemini 4 Hydrogen · medium** (forte · 42 tarefas, 95% sem retrabalho, 5% com ajuste): `--agent antigravity --model gemini-4-hydrogen --effort medium`
 2. **Claude Sonnet 5.5 · medium** (forte · 33 tarefas, 97% sem retrabalho, 3% com ajuste): `--agent claude --model sonnet --effort medium`
 3. **GPT-6.1 Terra · medium** (forte · sem histórico): `--agent codex --model gpt-6.1-terra --effort medium`
 4. **Claude Haiku 5.5 · xhigh** (neutro · sem histórico): `--agent claude --model claude-haiku-5-5 --effort xhigh`
@@ -177,7 +188,7 @@ Ordem para dificuldade normal: força na categoria, ajustada pelo histórico; no
 
 #### `tests`: testes
 
-1. **Gemini 4 Hydrogen · medium** (forte · 5 tarefas, 80% sem retrabalho): `--agent antigravity --model gemini-4-hydrogen-medium`
+1. **Gemini 4 Hydrogen · medium** (forte · 5 tarefas, 80% sem retrabalho): `--agent antigravity --model gemini-4-hydrogen --effort medium`
 2. **Claude Sonnet 5.5 · medium** (forte (estimado) · 21 tarefas, 100% sem retrabalho): `--agent claude --model sonnet --effort medium`
 3. **GPT-6 Luna · medium** (forte (estimado) · sem histórico): `--agent codex --model gpt-6-luna --effort medium`
 4. **GPT-6.1 Terra · medium** (forte (estimado) · sem histórico): `--agent codex --model gpt-6.1-terra --effort medium`
@@ -190,7 +201,7 @@ Ordem para dificuldade normal: força na categoria, ajustada pelo histórico; no
 
 1. **Claude Sonnet 5.5 · medium** (forte (estimado) · 29 tarefas, 93% sem retrabalho): `--agent claude --model sonnet --effort medium`
 2. **GPT-6.2 Sol · medium** (forte · sem histórico): `--agent codex --model gpt-6.2-sol --effort medium`
-3. **Gemini 4 Hydrogen · medium** (forte (estimado) · 4 tarefas, 100% sem retrabalho · amostra pequena, não pesa): `--agent antigravity --model gemini-4-hydrogen-medium`
+3. **Gemini 4 Hydrogen · medium** (forte (estimado) · 4 tarefas, 100% sem retrabalho · amostra pequena, não pesa): `--agent antigravity --model gemini-4-hydrogen --effort medium`
 4. **Claude Haiku 5.5 · xhigh** (neutro · sem histórico): `--agent claude --model claude-haiku-5-5 --effort xhigh`
 5. **GPT-6 Luna · medium** (neutro · sem histórico): `--agent codex --model gpt-6-luna --effort medium`
 6. **GPT-6.1 Terra · medium** (neutro · sem histórico): `--agent codex --model gpt-6.1-terra --effort medium`
@@ -201,7 +212,7 @@ Ordem para dificuldade normal: força na categoria, ajustada pelo histórico; no
 
 1. **GPT-6.2 Sol · medium** (forte (estimado) · sem histórico): `--agent codex --model gpt-6.2-sol --effort medium`
 2. **GPT-6.1 Terra · medium** (neutro · sem histórico): `--agent codex --model gpt-6.1-terra --effort medium`
-3. **Gemini 4 Hydrogen · medium** (neutro · 2 tarefas, 100% sem retrabalho · amostra pequena, não pesa): `--agent antigravity --model gemini-4-hydrogen-medium`
+3. **Gemini 4 Hydrogen · medium** (neutro · 2 tarefas, 100% sem retrabalho · amostra pequena, não pesa): `--agent antigravity --model gemini-4-hydrogen --effort medium`
 4. **Gemini 3.8 Flash · medium** (neutro · sem histórico): `--agent antigravity --model gemini-3.8-flash-medium`
 5. **Claude Sonnet 5.5 · medium** (neutro · 2 tarefas, 100% sem retrabalho · amostra pequena, não pesa): `--agent claude --model sonnet --effort medium`
 6. **GPT-6.3 Astra · high** (forte · sem histórico · **uso pontual**): `--agent codex --model gpt-6.3-astra --effort high`
@@ -214,13 +225,13 @@ Ordem para dificuldade normal: força na categoria, ajustada pelo histórico; no
 3. **Claude Haiku 5.5 · xhigh** (neutro · sem histórico): `--agent claude --model claude-haiku-5-5 --effort xhigh`
 4. **GPT-6 Luna · medium** (neutro · sem histórico): `--agent codex --model gpt-6-luna --effort medium`
 5. **GPT-6.1 Terra · medium** (neutro · sem histórico): `--agent codex --model gpt-6.1-terra --effort medium`
-6. **Gemini 4 Hydrogen · medium** (neutro · 2 tarefas, 100% sem retrabalho · amostra pequena, não pesa): `--agent antigravity --model gemini-4-hydrogen-medium`
+6. **Gemini 4 Hydrogen · medium** (neutro · 2 tarefas, 100% sem retrabalho · amostra pequena, não pesa): `--agent antigravity --model gemini-4-hydrogen --effort medium`
 7. **Gemini 3.8 Flash · medium** (neutro · 1 tarefa, 100% sem retrabalho · amostra pequena, não pesa): `--agent antigravity --model gemini-3.8-flash-medium`
 8. **GPT-6.3 Astra · high** (forte (estimado) · sem histórico · **uso pontual**): `--agent codex --model gpt-6.3-astra --effort high`
 
 #### `research`: pesquisa
 
-1. **Gemini 4 Hydrogen · medium** (forte (estimado) · 22 tarefas, 100% sem retrabalho): `--agent antigravity --model gemini-4-hydrogen-medium`
+1. **Gemini 4 Hydrogen · medium** (forte (estimado) · 22 tarefas, 100% sem retrabalho): `--agent antigravity --model gemini-4-hydrogen --effort medium`
 2. **Claude Sonnet 5.5 · medium** (forte (estimado) · 11 tarefas, 100% sem retrabalho): `--agent claude --model sonnet --effort medium`
 3. **Claude Haiku 5.5 · xhigh** (forte (estimado) · 1 tarefa, 100% sem retrabalho · amostra pequena, não pesa): `--agent claude --model claude-haiku-5-5 --effort xhigh`
 4. **GPT-6 Luna · medium** (forte (estimado) · sem histórico): `--agent codex --model gpt-6-luna --effort medium`
@@ -236,13 +247,13 @@ Ordem para dificuldade normal: força na categoria, ajustada pelo histórico; no
 3. **GPT-6.1 Terra · medium** (forte · sem histórico): `--agent codex --model gpt-6.1-terra --effort medium`
 4. **Gemini 3.8 Flash · medium** (forte (estimado) · 15 tarefas, 93% sem retrabalho, 7% com ajuste): `--agent antigravity --model gemini-3.8-flash-medium`
 5. **Claude Haiku 5.5 · xhigh** (forte (estimado) · 1 tarefa, 100% sem retrabalho · amostra pequena, não pesa): `--agent claude --model claude-haiku-5-5 --effort xhigh`
-6. **Gemini 4 Hydrogen · medium** (forte (estimado) · 4 tarefas, 100% sem retrabalho · amostra pequena, não pesa): `--agent antigravity --model gemini-4-hydrogen-medium`
+6. **Gemini 4 Hydrogen · medium** (forte (estimado) · 4 tarefas, 100% sem retrabalho · amostra pequena, não pesa): `--agent antigravity --model gemini-4-hydrogen --effort medium`
 7. **GPT-6.2 Sol · medium** (neutro · sem histórico): `--agent codex --model gpt-6.2-sol --effort medium`
 8. **GPT-6.3 Astra · high** (neutro · sem histórico · **uso pontual**): `--agent codex --model gpt-6.3-astra --effort high`
 
 #### `large_codebase`: análise de base grande
 
-1. **Gemini 4 Hydrogen · medium** (forte (estimado) · sem histórico): `--agent antigravity --model gemini-4-hydrogen-medium`
+1. **Gemini 4 Hydrogen · medium** (forte (estimado) · sem histórico): `--agent antigravity --model gemini-4-hydrogen --effort medium`
 2. **Gemini 3.8 Flash · medium** (forte (estimado) · sem histórico): `--agent antigravity --model gemini-3.8-flash-medium`
 3. **GPT-6.2 Sol · medium** (forte (estimado) · sem histórico): `--agent codex --model gpt-6.2-sol --effort medium`
 4. **GPT-6.1 Terra · medium** (neutro · sem histórico): `--agent codex --model gpt-6.1-terra --effort medium`
