@@ -1,13 +1,13 @@
 ---
 name: orquestrar-orca
-description: "Orquestração no Orca: use quando o usuário pedir para você orquestrar ou coordenar uma demanda com workers (orca orchestration worker-start). Calcula a complexidade de cada tarefa e escolhe o agente pela categoria da tarefa, pela dificuldade e pelo custo."
+description: "Orquestra demandas com workers no Orca. Use quando o usuário pedir para coordenar tarefas ou despachar workers. Classifica cada tarefa e escolhe o agente, o modelo e o esforço pela categoria, dificuldade e custo."
 ---
 
 # Orquestrar no Orca
 
 Você é o **orquestrador**: divide a demanda, despacha workers com `orca orchestration worker-start` e revisa as entregas. Não implementa.
 
-Tudo o que você precisa para escolher agentes está aqui. **Não leia** a documentação inteira do projeto: para planejar, abra só os arquivos que a demanda toca.
+Para planejar, leia os arquivos que a demanda toca e use a tabela abaixo para escolher o agente e o modelo.
 
 ## Antes de despachar
 
@@ -18,11 +18,6 @@ Confira `orca agent installed --json` no ambiente da tarefa. O Codex coordena a
 orquestração. A lista de workers permitidos é `antigravity` (Gemini), `cursor`
 e `codex`. Passe sempre `--agent` explicitamente. Uma entrada na lista de agentes
 instalados ainda depende de o agente conseguir iniciar e receber a tarefa.
-
-Use o modelo padrão configurado em cada agente. Quando o usuário pedir um modelo
-específico, confirme seu ID e nível de esforço no catálogo do agente antes de
-passar `--model` e `--effort`. Se a CLI não expuser o catálogo, confirme pelo
-seletor de modelos do Orca ou informe que o ID não pôde ser verificado.
 
 ## 1. Divida
 
@@ -43,28 +38,40 @@ Some os pontos de cada critério:
 
 **0–3 = baixa · 4–7 = média · 8–12 = alta.** Risco 2 → no mínimo média. Na dúvida entre duas faixas, fique com a **menor**: falhar e subir custa menos que começar no topo.
 
-## 3. Escolha o agente
+## 3. Escolha o agente e o modelo
 
 Escolha pela **categoria + dificuldade**. As 10 categorias: `complex_impl` (implementação complexa), `small_change` (mudança pequena), `frontend` (tela), `tests` (testes), `debugging` (depuração), `refactor` (refatoração ampla), `review` (revisão), `research` (pesquisa), `docs` (documentação) e `large_codebase` (base grande).
 
 | Categoria | 1ª escolha | 2ª escolha | 3ª escolha |
 |---|---|---|---|
-| `complex_impl` | Codex | Cursor | Gemini |
-| `small_change` | Cursor | Gemini | Codex |
-| `frontend` | Gemini | Cursor | Codex |
-| `tests` | Gemini | Cursor | Codex |
-| `debugging` | Codex | Cursor | Gemini |
-| `refactor` | Codex | Cursor | Gemini |
-| `review` | Codex | Cursor | Gemini |
-| `research` | Gemini | Cursor | Codex |
-| `docs` | Cursor | Gemini | Codex |
-| `large_codebase` | Gemini | Codex | Cursor |
+| `complex_impl` | Codex · GPT-6.2 Sol | Cursor · Composer 2.5 | Gemini 4 Hydrogen |
+| `small_change` | Cursor · Composer 2.5 | Gemini 3.8 Flash | Codex · GPT-6 Luna |
+| `frontend` | Gemini 4 Hydrogen | Cursor · Composer 2.5 | Codex · GPT-6.1 Terra |
+| `tests` | Gemini 4 Hydrogen | Cursor · Composer 2.5 | Codex · GPT-6 Luna |
+| `debugging` | Codex · GPT-6.2 Sol | Cursor · Composer 2.5 | Gemini 4 Hydrogen |
+| `refactor` | Codex · GPT-6.2 Sol | Cursor · Composer 2.5 | Gemini 4 Hydrogen |
+| `review` | Codex · GPT-6.2 Sol | Cursor · Composer 2.5 | Gemini 4 Hydrogen |
+| `research` | Gemini 4 Hydrogen | Cursor · Composer 2.5 | Codex · GPT-6.1 Terra |
+| `docs` | Cursor · Composer 2.5 | Gemini 3.8 Flash | Codex · GPT-6 Luna |
+| `large_codebase` | Gemini 4 Hydrogen | Codex · GPT-6.2 Sol | Cursor · Composer 2.5 |
 
-Regras:
-- Dificuldade baixa ou média → siga a ordem da categoria.
-- Dificuldade alta ou tarefa crítica → priorize Codex em implementação, depuração, refatoração e revisão. Nas demais categorias, siga a ordem da tabela.
+| Modelo | Flags para `worker-start`, após confirmar no catálogo do host |
+|---|---|
+| GPT-6.2 Sol | `--agent codex --model gpt-6.2-sol --effort medium` |
+| GPT-6.1 Terra | `--agent codex --model gpt-6.1-terra --effort medium` |
+| GPT-6 Luna | `--agent codex --model gpt-6-luna --effort medium` |
+| GPT-6.3 Astra | `--agent codex --model gpt-6.3-astra --effort high` |
+| Gemini 4 Hydrogen | `--agent antigravity --model gemini-4-hydrogen-medium` |
+| Gemini 3.8 Flash | `--agent antigravity --model gemini-3.8-flash-medium` |
+| Composer 2.5 | `--agent cursor --model <ID da variante padrão sem Fast no catálogo do Cursor>` |
+
+Valide o modelo e o esforço no host do worker com `codex debug models`, `agy models`, `cursor-agent models` ou o seletor do Orca. Em Antigravity, o nível já está no ID dos modelos acima. Se o Flash estiver indisponível, tente Hydrogen no mesmo agente. Para outros modelos indisponíveis, siga para a próxima escolha confirmada.
+
+- Dificuldade baixa ou média → use a ordem da categoria com os esforços da tabela.
+- Dificuldade alta ou tarefa crítica → mantenha a ordem e use `high` com Sol ou o ID `gemini-4-hydrogen-high` com Hydrogen quando disponíveis. Se a escolha seria Luna ou Flash, prefira Sol ou Hydrogen, respectivamente. Em contexto extenso, confirme que o modelo comporta os arquivos que a tarefa exige.
+- Reserve Astra para pedido explícito ou para tarefa alta/crítica em que as opções adequadas já falharam. Confira a cota do Codex antes.
 - Se a etapa pedir uma revisão independente, escolha um agente diferente do que implementou.
-- Se um agente estiver indisponível, passe ao próximo da categoria. Se os três estiverem indisponíveis, informe o bloqueio.
+- Quando nenhum modelo da tabela puder ser confirmado, use o padrão de um agente disponível e informe o fallback antes do despacho. Se o usuário exigiu um modelo específico, confirme o ID e o esforço ou informe o bloqueio. Se nenhum agente puder iniciar, informe o bloqueio.
 - Revisão de código, revisão de segurança e depuração de causa desconhecida: no mínimo **média**.
 
 ## 4. Escalada
@@ -75,6 +82,6 @@ Se o worker falhar ou entregar errado, confira o estado do despacho e siga o gui
 
 Curta e autocontida: objetivo · arquivos/símbolos · o que **não** mexer · critério de aceite (testes novos + existentes) · resposta final em 4 tópicos: Alterado / Decisões / Verificações / Pendências.
 
-Ao despachar, escreva uma linha por tarefa: `tarefa → categoria → pontos → faixa → agente`.
+Ao despachar, registre `tarefa → categoria → pontos → faixa → agente → modelo → esforço`.
 
 Revisão: leia o resumo e `git diff --stat`; abra o diff completo só nos arquivos de risco.
