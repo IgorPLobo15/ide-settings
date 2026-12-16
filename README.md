@@ -10,10 +10,11 @@ Minhas configurações de IDE (editor e terminal) e de ADE (agentes de IA que de
 
 ## Começo rápido
 
-```bash
-git clone https://github.com/guilherme-fortuna/ide-settings.git ~/Herd/ide-settings
+```text
+git clone https://github.com/IgorPLobo15/ide-settings.git
 cd ide-settings
-./ade/install.sh --orca   # liga as skills nos agentes e instala a skill do Orca
 ```
+
+Escolha o [instalador de Linux, macOS ou Windows](ade/README.md#instalar) para ligar as skills.
 
 As configurações do VS Code e os aliases são copiados à mão para o lugar certo: veja o README de cada pasta.
