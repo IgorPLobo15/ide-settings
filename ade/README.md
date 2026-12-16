@@ -8,7 +8,7 @@ Skills no formato `SKILL.md` (padrão aberto de Agent Skills), compartilhadas en
 
 | Documento | Para quê |
 |---|---|
-| [`modelos-por-tarefa.md`](modelos-por-tarefa.md) | Quais modelos usar em cada tipo de tarefa e o cálculo |
+| [`modelos-por-tarefa.md`](modelos-por-tarefa.md) | Histórico de benchmarks, custos e escolhas por tarefa |
 
 ## Instalar
 
@@ -75,7 +75,7 @@ O orquestrador precisa das duas skills:
 - `orchestration` (do Orca): **como** despachar (comandos, tarefas, mensagens).
 - `orquestrar-orca` (daqui): **para quem** despachar (categoria, complexidade e escolha do agente).
 
-Prefira Claude ou Codex como orquestrador. O Gemini 3.8 Flash funciona melhor como worker.
+Abra o Codex como orquestrador. Os workers deste setup são Gemini via Antigravity, Cursor e Codex.
 
 ## Não faça
 
@@ -83,4 +83,4 @@ Prefira Claude ou Codex como orquestrador. O Gemini 3.8 Flash funciona melhor co
 
 ## Ajustar a escolha de agentes
 
-A seção 3 do `SKILL.md` e o [`modelos-por-tarefa.md`](modelos-por-tarefa.md) definem qual agente atende cada categoria e dificuldade. Eles são editados juntos: ao trocar de modelo, atualize os dois, conferindo os IDs com `orca agent installed`.
+A seção 3 do [`SKILL.md`](skills/orquestrar-orca/SKILL.md) define a ordem de despacho por categoria e dificuldade. Confira os IDs disponíveis no ambiente com `orca agent installed --json`.

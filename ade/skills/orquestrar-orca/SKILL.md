@@ -9,6 +9,21 @@ Você é o **orquestrador**: divide a demanda, despacha workers com `orca orches
 
 Tudo o que você precisa para escolher agentes está aqui. **Não leia** a documentação inteira do projeto: para planejar, abra só os arquivos que a demanda toca.
 
+## Antes de despachar
+
+Carregue a skill oficial `orchestration` e leia `orca skills get orchestration --full`
+antes de criar Runs, tarefas ou workers. Use a CLI do Orca da sessão.
+
+Confira `orca agent installed --json` no ambiente da tarefa. O Codex coordena a
+orquestração. A lista de workers permitidos é `antigravity` (Gemini), `cursor`
+e `codex`. Passe sempre `--agent` explicitamente. Uma entrada na lista de agentes
+instalados ainda depende de o agente conseguir iniciar e receber a tarefa.
+
+Use o modelo padrão configurado em cada agente. Quando o usuário pedir um modelo
+específico, confirme seu ID e nível de esforço no catálogo do agente antes de
+passar `--model` e `--effort`. Se a CLI não expuser o catálogo, confirme pelo
+seletor de modelos do Orca ou informe que o ID não pôde ser verificado.
+
 ## 1. Divida
 
 Tarefas coesas: código e testes da mesma mudança no mesmo worker. Paralelize só frentes independentes; se puderem tocar os mesmos arquivos, use `--worktree new-child` e valide a integração no fim.
@@ -32,44 +47,29 @@ Some os pontos de cada critério:
 
 Escolha pela **categoria + dificuldade**. As 10 categorias: `complex_impl` (implementação complexa), `small_change` (mudança pequena), `frontend` (tela), `tests` (testes), `debugging` (depuração), `refactor` (refatoração ampla), `review` (revisão), `research` (pesquisa), `docs` (documentação) e `large_codebase` (base grande).
 
-| Categoria | 1ª escolha | 2ª escolha | 3ª escolha | Evitar |
-|---|---|---|---|---|
-| `complex_impl` | Claude Sonnet 5.5 | Gemini 4 Hydrogen | GPT-6.2 Sol | Claude Haiku, GPT-6 Luna |
-| `small_change` | Claude Haiku 5.5 | GPT-6 Luna | Gemini 4 Hydrogen | GPT-6.3 Astra |
-| `frontend` | Gemini 4 Hydrogen | Claude Sonnet 5.5 | GPT-6.1 Terra | — |
-| `tests` | Gemini 4 Hydrogen | Claude Sonnet 5.5 | GPT-6 Luna | — |
-| `debugging` | Claude Sonnet 5.5 | GPT-6.2 Sol | Gemini 4 Hydrogen | — |
-| `refactor` | GPT-6.2 Sol | GPT-6.1 Terra | Gemini 4 Hydrogen | Claude Haiku, GPT-6 Luna |
-| `review` | Claude Sonnet 5.5 | GPT-6.2 Sol | Claude Haiku 5.5 | — |
-| `research` | Gemini 4 Hydrogen | Claude Sonnet 5.5 | Claude Haiku 5.5 | — |
-| `docs` | Claude Sonnet 5.5 | GPT-6 Luna | GPT-6.1 Terra | — |
-| `large_codebase` | Gemini 4 Hydrogen | Gemini 3.8 Flash | GPT-6.2 Sol | Claude Haiku, GPT-6 Luna |
-
-O GPT-6.3 Astra fica no fim de toda lista: uso pontual (regra 7).
-
-| Modelo | Capacidade | Forte em (`*` = estimado) | Flags do Orca |
+| Categoria | 1ª escolha | 2ª escolha | 3ª escolha |
 |---|---|---|---|
-| GPT-6.3 Astra · high | 4,8* | `complex_impl`, `frontend`, `research`, `refactor`, `debugging*`, `review*`, `large_codebase*` | `--agent codex --model gpt-6.3-astra --effort high` |
-| GPT-6.2 Sol · medium | 4,3 | `complex_impl`, `debugging`, `refactor*`, `tests*`, `review*`, `large_codebase*` | `--agent codex --model gpt-6.2-sol --effort medium` |
-| Claude Sonnet 5.5 · medium | 4,1 | `complex_impl`, `small_change`, `docs`, `frontend`, `tests*`, `debugging*`, `review*`, `research*` | `--agent claude --model sonnet --effort medium` |
-| Gemini 4 Hydrogen · medium | 3,55 | `complex_impl`, `small_change`, `tests`, `frontend`, `debugging*`, `docs*`, `research*`, `large_codebase*` | `--agent antigravity --model gemini-4-hydrogen-medium` |
-| GPT-6.1 Terra · medium | 3,5 | `frontend`, `small_change`, `docs`, `tests*`, `research*`, `complex_impl*` | `--agent codex --model gpt-6.1-terra --effort medium` |
-| Gemini 3.8 Flash · medium | 3,2 | `complex_impl`, `small_change*`, `large_codebase*`, `research*`, `docs*` | `--agent antigravity --model gemini-3.8-flash-medium` |
-| Claude Haiku 5.5 · xhigh | 2,6 | `small_change`, `docs*`, `research*` | `--agent claude --model claude-haiku-5-5 --effort xhigh` |
-| GPT-6 Luna · medium | 2,4 | `small_change`, `docs`, `research*`, `tests*` | `--agent codex --model gpt-6-luna --effort medium` |
+| `complex_impl` | Codex | Cursor | Gemini |
+| `small_change` | Cursor | Gemini | Codex |
+| `frontend` | Gemini | Cursor | Codex |
+| `tests` | Gemini | Cursor | Codex |
+| `debugging` | Codex | Cursor | Gemini |
+| `refactor` | Codex | Cursor | Gemini |
+| `review` | Codex | Cursor | Gemini |
+| `research` | Gemini | Cursor | Codex |
+| `docs` | Cursor | Gemini | Codex |
+| `large_codebase` | Gemini | Codex | Cursor |
 
 Regras:
-- Dificuldade baixa ou média → a 1ª da categoria.
-- Dificuldade alta ou tarefa crítica → o de maior capacidade entre os fortes na categoria, exceto o GPT-6.3 Astra.
-- GPT-6.3 Astra (custo 5): uso pontual, só a pedido do usuário ou depois que os fortes da categoria falharam numa tarefa crítica ou alta. Confira a cota.
-- Empate → o mais barato e, depois, o mais rápido.
+- Dificuldade baixa ou média → siga a ordem da categoria.
+- Dificuldade alta ou tarefa crítica → priorize Codex em implementação, depuração, refatoração e revisão. Nas demais categorias, siga a ordem da tabela.
+- Se a etapa pedir uma revisão independente, escolha um agente diferente do que implementou.
+- Se um agente estiver indisponível, passe ao próximo da categoria. Se os três estiverem indisponíveis, informe o bloqueio.
 - Revisão de código, revisão de segurança e depuração de causa desconhecida: no mínimo **média**.
-
-Cálculo completo e ordem inteira de cada categoria: `ade/modelos-por-tarefa.md` no repositório ide-settings.
 
 ## 4. Escalada
 
-Worker falhou ou entregou errado: refaça com o próximo da lista da categoria, ou com o de maior capacidade se a falha foi por dificuldade, sempre com `--retry-of` e nunca no mesmo agente sem motivo novo. Não use o seu próprio modelo como worker, a não ser que as opções da categoria já tenham falhado.
+Se o worker falhar ou entregar errado, confira o estado do despacho e siga o guia de recuperação do Orca. Quando a tentativa estiver encerrada e puder ser repetida, use `--retry-of` na mesma tarefa com o próximo agente da lista. Repita no mesmo agente somente se a causa da falha tiver mudado.
 
 ## 5. Spec do worker
 
