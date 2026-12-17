@@ -92,6 +92,32 @@ O orquestrador precisa das duas skills:
 
 Abra o Codex como orquestrador. Os workers deste setup são Cursor e Codex. A skill escolhe o modelo por categoria e dificuldade. Quando a escolha for Gemini 4 Neon, ele roda pelo Cursor.
 
+### Primeiro uso do Cursor em um workspace
+
+Antes do primeiro despacho, abra um terminal comum na pasta exata em que o
+worker será iniciado e digite o comando manualmente. Use a mesma máquina e o
+mesmo perfil local que o Orca usará para executar o Cursor. Por exemplo, no
+PowerShell:
+
+```powershell
+Set-Location -LiteralPath 'C:\caminho\do\workspace'
+cursor-agent
+```
+
+Se o seu instalador expõe o comando como `agent`, use esse nome. No Linux ou no
+macOS, entre na pasta com `cd` e execute o mesmo comando. Confirme a confiança
+no prompt do Cursor somente se você confia no conteúdo da pasta. Depois de
+entrar na sessão, feche-a e volte ao Orca. Em outro computador, perfil ou
+caminho de clone ou worktree, verifique a aprovação novamente.
+
+Se aparecer `Workspace Trust Required`, use o caminho em `workspacePath` no
+erro do Orca para fazer a aprovação. O bloqueio acontece antes de o worker
+receber a tarefa, inclusive ao selecionar Gemini pelo Cursor. Depois de
+aprovar e de o despacho anterior constar como encerrado, o coordenador pode
+repetir a mesma tarefa usando `--retry-of` com o mesmo workspace, agente e
+modelo. O fluxo mantém a confirmação interativa do Cursor e dispensa flags de
+aprovação automática.
+
 ## Não faça
 
 - Não importe o `SKILL.md` com `@` no `CLAUDE.md`/`AGENTS.md` do projeto: o `@` carrega o arquivo em toda sessão, inclusive nas dos workers. Como skill, ele só entra no contexto quando é chamado.

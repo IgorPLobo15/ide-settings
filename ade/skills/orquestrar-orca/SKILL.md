@@ -19,6 +19,12 @@ orquestração. Os workers permitidos são `cursor` e `codex`. Passe sempre
 `--agent` explicitamente. Uma entrada na lista de agentes
 instalados ainda depende de o agente conseguir iniciar e receber a tarefa.
 
+Para o primeiro despacho ao Cursor em um workspace, confirme que o usuário já
+aprovou a confiança no Cursor CLI para o caminho exato do worker, na máquina e
+no perfil que o executarão. Um clone ou worktree em outro caminho pode precisar
+da própria aprovação. Se faltar, peça que o usuário abra `cursor-agent` (ou
+`agent`) em um terminal interativo nessa pasta e decida no prompt do Cursor.
+
 ## 1. Divida
 
 Tarefas coesas: código e testes da mesma mudança no mesmo worker. Paralelize só frentes independentes; se puderem tocar os mesmos arquivos, use `--worktree new-child` e valide a integração no fim.
@@ -78,6 +84,12 @@ O CursorBench 4.1 marcou 57,7% para Neon Medium, 50,0% para Opus Medium e 50,5% 
 ## 4. Escalada
 
 Se o worker falhar ou entregar errado, confira o estado do despacho e siga o guia de recuperação do Orca. Quando a tentativa estiver encerrada e puder ser repetida, use `--retry-of` na mesma tarefa com o próximo agente da lista. Repita no mesmo agente somente se a causa da falha tiver mudado.
+
+Se o Cursor retornar `Workspace Trust Required`, a tarefa foi bloqueada antes
+da entrega. Informe o caminho do erro e aguarde a aprovação interativa do
+usuário. Após a confirmação e o encerramento da tentativa anterior, repita a
+mesma tarefa com `--retry-of`, preservando host, workspace e modelo. Em testes
+do Cursor, reporte o bloqueio caso a pasta continue sem aprovação.
 
 ## 5. Spec do worker
 
